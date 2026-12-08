@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from itertools import chain, product
+from collections import deque
 from tqdm import tqdm
 
 import aocd
@@ -70,13 +71,28 @@ def part1(buttons: list[str]) -> int:
     valid_button_combinations = chain(product(buttons, repeat = 1), product(buttons, repeat = 2) ,product(buttons, repeat = 3))
     return sum_combinations(valid_button_combinations)
 
-def part2(buttons: list[str]) -> str:
-    products = (product(buttons, repeat = i) for i in range(1, 11))
-    valid_button_combinations = chain(*products)
-    return sum_combinations(valid_button_combinations)
+def part2(buttons: list[str]) -> int:
+    # graph search between string to string to avoid revisiting neighbors are whatever is reachable from buttons
+    frontier = deque()
+    frontier.append("0")
+
+    seen = set()
+    seen.add('0')
+
+    while frontier:
+        current_display = frontier.popleft()
+
+        neighbors: list[str] = [parse(current_display, button) for button in buttons]
+
+        for neighbor in neighbors:
+            if neighbor not in seen:
+                frontier.append(neighbor)
+                seen.add(neighbor)
+
+    return sum(int(x) for x in seen)
 
 
 if __name__=="__main__":
     buttons = aocd.get_data(day = 5, year = 2026).split(' ')
-    #buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]".split(' ')
+    # buttons = "[9] [*9] [/2] [1->9] [oct] [bksp]".split(' ')
     print(part2(buttons))
